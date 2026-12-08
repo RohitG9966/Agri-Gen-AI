@@ -42,6 +42,8 @@ AgriGen AI is a full-stack agricultural decision-support platform combining conv
 ```text
 GEN-AI/
 ├── .gitignore
+├── .vercelignore
+├── vercel.json                          # Vercel Services config (frontend + backend in one project)
 ├── README.md
 ├── frontend/
 │   ├── .env.example
@@ -183,6 +185,24 @@ To create a production frontend bundle:
 ```powershell
 npm --prefix frontend run build
 ```
+
+---
+
+## Deploying to Vercel (Single Multi-Service Project)
+
+Root [vercel.json](vercel.json) configures both `frontend/` (Vite) and `backend/` (Flask `app:app`) inside **one Vercel project** using Vercel Services (`Root Directory: ./`):
+
+- All `/api/*` requests rewrite internally to the Flask backend service.
+- All other routes rewrite to the Vite React frontend service.
+- When `VERCEL` is set, `FAISS_INDEX_PATH` automatically falls back to `/tmp/faiss_index` (if not overridden) because the serverless code directory is read-only.
+
+### Vercel Setup Steps
+1. Import the repository into Vercel with **Root Directory** set to `./` and **Application Preset** set to **Services**.
+2. Configure **Environment Variables** in Vercel Project Settings:
+   - `GEMINI_API_KEY` (required for AI Advisory, RAG embeddings, and disease guidance)
+   - `MONGODB_URI` (optional MongoDB Atlas connection string for history persistence)
+   - `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` (recommended for Python ML bundles)
+3. **Important Bundle-Size Caveat:** `backend/requirements.txt` includes `tensorflow` and `faiss-cpu` (exceeding Vercel's default 500 MB uncompressed Python function limit). If your Vercel Hobby plan rejects the Python function bundle size, deploy the `backend/` Flask + MobileNetV2 API on a Python host without a 500 MB cap (such as Render, Railway, or Google Cloud Run), set `VITE_API_BASE_URL` on the Vercel `frontend` project, and deploy `frontend/` cleanly on Vercel.
 
 ---
 

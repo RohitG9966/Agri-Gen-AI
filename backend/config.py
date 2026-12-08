@@ -16,6 +16,8 @@ class Config:
     PORT = int(os.getenv("FLASK_PORT", "5000"))
     DEBUG = os.getenv("FLASK_DEBUG", "True").lower() in ("1", "true", "yes")
 
+    IS_VERCEL = os.getenv("VERCEL", "").strip().lower() in ("1", "true", "yes")
+
     _raw_origins = os.getenv(
         "CORS_ORIGINS",
         "http://localhost:5173,http://127.0.0.1:5173",
@@ -23,6 +25,9 @@ class Config:
     CORS_ORIGINS = [
         origin.strip() for origin in _raw_origins.split(",") if origin.strip()
     ]
+    _vercel_url = os.getenv("VERCEL_URL", "").strip()
+    if _vercel_url and f"https://{_vercel_url}" not in CORS_ORIGINS:
+        CORS_ORIGINS.append(f"https://{_vercel_url}")
 
     # Google Gemini API configuration
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
@@ -69,7 +74,8 @@ class Config:
     KNOWLEDGE_BASE_DIR = str(
         Path(_kb_dir) if Path(_kb_dir).is_absolute() else (BASE_DIR / _kb_dir)
     )
-    _faiss_dir = os.getenv("FAISS_INDEX_PATH", "data/faiss_index").strip()
+    _default_faiss_dir = "/tmp/faiss_index" if IS_VERCEL else "data/faiss_index"
+    _faiss_dir = os.getenv("FAISS_INDEX_PATH", _default_faiss_dir).strip() or _default_faiss_dir
     FAISS_INDEX_PATH = str(
         Path(_faiss_dir) if Path(_faiss_dir).is_absolute() else (BASE_DIR / _faiss_dir)
     )
