@@ -1,0 +1,33 @@
+:root {
+  --bg-page: #f7fbf8;
+  --bg-surface: #ffffff;
+  --bg-mint: #edf9f1;
+  --bg-mint-strong: #dcf5e5;
+  --green-950: #0c381f;
+  --green-900: #14532d;
+  --green-700: #15803d;
+  --green-600: #16a34a;
+  --green-200: #bbf7d0;
+  --text-primary: #112419;
+  --text-secondary: #435c4d;
+  --text-muted: #647b6d;
+  --border-subtle: #dcebe1;
+  --shadow-card: 0 8px 24px rgba(20, 83, 45, 0.06);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}

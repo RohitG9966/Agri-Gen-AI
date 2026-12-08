@@ -1,0 +1,78 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Node.js / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+*.local
+.vite/
+
+# Python virtual environments
+venv/
+.venv/
+env/
+ENV/
+backend/venv/
+backend/.venv/
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Temporary files & logs
+*.tmp
+*.temp
+*.bak
+*.swp
+*.log
+logs/
+tmp/
+temp/
+.DS_Store
+Thumbs.db
+
+# Uploaded private images
+uploads/
+backend/uploads/
+backend/static/uploads/
+data/uploads/
+
+# Machine learning & RAG training artifacts
+*.h5
+*.hdf5
+*.keras
+*.ckpt
+*.pb
+*.tflite
+*.onnx
+*.pt
+*.pth
+*.faiss
+*.pkl
+backend/ml/models/*
+!backend/ml/models/.gitkeep
+!backend/ml/models/crop_disease_mobilenetv2.keras
+!backend/ml/models/class_indices.json
+!backend/ml/models/evaluation_report.json
+backend/ml/checkpoints/
+backend/ml/logs/
+backend/knowledge_base/faiss_index/
+backend/data/
+data/
+runs/
+wandb/
+
+# IDE metadata
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/

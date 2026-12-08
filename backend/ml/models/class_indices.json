@@ -1,0 +1,230 @@
+{
+  "0": {
+    "raw_label": "Apple___Apple_scab",
+    "crop": "Apple",
+    "disease": "Apple scab",
+    "is_healthy": false
+  },
+  "1": {
+    "raw_label": "Apple___Black_rot",
+    "crop": "Apple",
+    "disease": "Black rot",
+    "is_healthy": false
+  },
+  "2": {
+    "raw_label": "Apple___Cedar_apple_rust",
+    "crop": "Apple",
+    "disease": "Cedar apple rust",
+    "is_healthy": false
+  },
+  "3": {
+    "raw_label": "Apple___healthy",
+    "crop": "Apple",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "4": {
+    "raw_label": "Blueberry___healthy",
+    "crop": "Blueberry",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "5": {
+    "raw_label": "Cherry_(including_sour)___Powdery_mildew",
+    "crop": "Cherry (including sour)",
+    "disease": "Powdery mildew",
+    "is_healthy": false
+  },
+  "6": {
+    "raw_label": "Cherry_(including_sour)___healthy",
+    "crop": "Cherry (including sour)",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "7": {
+    "raw_label": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+    "crop": "Corn (maize)",
+    "disease": "Cercospora leaf spot Gray leaf spot",
+    "is_healthy": false
+  },
+  "8": {
+    "raw_label": "Corn_(maize)___Common_rust_",
+    "crop": "Corn (maize)",
+    "disease": "Common rust",
+    "is_healthy": false
+  },
+  "9": {
+    "raw_label": "Corn_(maize)___Northern_Leaf_Blight",
+    "crop": "Corn (maize)",
+    "disease": "Northern Leaf Blight",
+    "is_healthy": false
+  },
+  "10": {
+    "raw_label": "Corn_(maize)___healthy",
+    "crop": "Corn (maize)",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "11": {
+    "raw_label": "Grape___Black_rot",
+    "crop": "Grape",
+    "disease": "Black rot",
+    "is_healthy": false
+  },
+  "12": {
+    "raw_label": "Grape___Esca_(Black_Measles)",
+    "crop": "Grape",
+    "disease": "Esca (Black Measles)",
+    "is_healthy": false
+  },
+  "13": {
+    "raw_label": "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)",
+    "crop": "Grape",
+    "disease": "Leaf blight (Isariopsis Leaf Spot)",
+    "is_healthy": false
+  },
+  "14": {
+    "raw_label": "Grape___healthy",
+    "crop": "Grape",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "15": {
+    "raw_label": "Orange___Haunglongbing_(Citrus_greening)",
+    "crop": "Orange",
+    "disease": "Haunglongbing (Citrus greening)",
+    "is_healthy": false
+  },
+  "16": {
+    "raw_label": "Peach___Bacterial_spot",
+    "crop": "Peach",
+    "disease": "Bacterial spot",
+    "is_healthy": false
+  },
+  "17": {
+    "raw_label": "Peach___healthy",
+    "crop": "Peach",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "18": {
+    "raw_label": "Pepper,_bell___Bacterial_spot",
+    "crop": "Pepper, bell",
+    "disease": "Bacterial spot",
+    "is_healthy": false
+  },
+  "19": {
+    "raw_label": "Pepper,_bell___healthy",
+    "crop": "Pepper, bell",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "20": {
+    "raw_label": "Potato___Early_blight",
+    "crop": "Potato",
+    "disease": "Early blight",
+    "is_healthy": false
+  },
+  "21": {
+    "raw_label": "Potato___Late_blight",
+    "crop": "Potato",
+    "disease": "Late blight",
+    "is_healthy": false
+  },
+  "22": {
+    "raw_label": "Potato___healthy",
+    "crop": "Potato",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "23": {
+    "raw_label": "Raspberry___healthy",
+    "crop": "Raspberry",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "24": {
+    "raw_label": "Soybean___healthy",
+    "crop": "Soybean",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "25": {
+    "raw_label": "Squash___Powdery_mildew",
+    "crop": "Squash",
+    "disease": "Powdery mildew",
+    "is_healthy": false
+  },
+  "26": {
+    "raw_label": "Strawberry___Leaf_scorch",
+    "crop": "Strawberry",
+    "disease": "Leaf scorch",
+    "is_healthy": false
+  },
+  "27": {
+    "raw_label": "Strawberry___healthy",
+    "crop": "Strawberry",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "28": {
+    "raw_label": "Tomato___Bacterial_spot",
+    "crop": "Tomato",
+    "disease": "Bacterial spot",
+    "is_healthy": false
+  },
+  "29": {
+    "raw_label": "Tomato___Early_blight",
+    "crop": "Tomato",
+    "disease": "Early blight",
+    "is_healthy": false
+  },
+  "30": {
+    "raw_label": "Tomato___Late_blight",
+    "crop": "Tomato",
+    "disease": "Late blight",
+    "is_healthy": false
+  },
+  "31": {
+    "raw_label": "Tomato___Leaf_Mold",
+    "crop": "Tomato",
+    "disease": "Leaf Mold",
+    "is_healthy": false
+  },
+  "32": {
+    "raw_label": "Tomato___Septoria_leaf_spot",
+    "crop": "Tomato",
+    "disease": "Septoria leaf spot",
+    "is_healthy": false
+  },
+  "33": {
+    "raw_label": "Tomato___Spider_mites Two-spotted_spider_mite",
+    "crop": "Tomato",
+    "disease": "Spider mites Two-spotted spider mite",
+    "is_healthy": false
+  },
+  "34": {
+    "raw_label": "Tomato___Target_Spot",
+    "crop": "Tomato",
+    "disease": "Target Spot",
+    "is_healthy": false
+  },
+  "35": {
+    "raw_label": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+    "crop": "Tomato",
+    "disease": "Tomato Yellow Leaf Curl Virus",
+    "is_healthy": false
+  },
+  "36": {
+    "raw_label": "Tomato___Tomato_mosaic_virus",
+    "crop": "Tomato",
+    "disease": "Tomato mosaic virus",
+    "is_healthy": false
+  },
+  "37": {
+    "raw_label": "Tomato___healthy",
+    "crop": "Tomato",
+    "disease": "Healthy",
+    "is_healthy": true
+  }
+}

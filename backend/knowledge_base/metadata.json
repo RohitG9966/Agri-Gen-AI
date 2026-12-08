@@ -1,0 +1,96 @@
+{
+  "categories": {
+    "01_crop_information": "Crop Information",
+    "02_seed_selection": "Seed Selection",
+    "03_soil_management": "Soil Management",
+    "04_fertilizer_management": "Fertilizer Management",
+    "05_irrigation_management": "Irrigation Management",
+    "06_crop_diseases": "Crop Diseases",
+    "07_pest_management": "Pest Management",
+    "08_farming_practices": "Farming Practices",
+    "09_seasonal_recommendations": "Seasonal Recommendations",
+    "10_harvesting_information": "Harvesting Information"
+  },
+  "documents": {
+    "01_crop_information/crop_overview_illustrative.txt": {
+      "title": "Illustrative Guide: Major Field & Vegetable Crop Profiles",
+      "category": "Crop Information",
+      "source": "AgriGen AI Illustrative Sample Collection (Non-Authoritative)",
+      "publication": "Stage 3 Academic Pipeline Sample (Illustrative Only)",
+      "year": 2026,
+      "is_illustrative": true
+    },
+    "02_seed_selection/seed_selection_illustrative.txt": {
+      "title": "Illustrative Guide: Certified Seed Selection & Germination Testing",
+      "category": "Seed Selection",
+      "source": "AgriGen AI Illustrative Sample Collection (Non-Authoritative)",
+      "publication": "Stage 3 Academic Pipeline Sample (Illustrative Only)",
+      "year": 2026,
+      "is_illustrative": true
+    },
+    "03_soil_management/soil_health_illustrative.txt": {
+      "title": "Illustrative Guide: Soil Testing, Organic Matter & pH Balance",
+      "category": "Soil Management",
+      "source": "AgriGen AI Illustrative Sample Collection (Non-Authoritative)",
+      "publication": "Stage 3 Academic Pipeline Sample (Illustrative Only)",
+      "year": 2026,
+      "is_illustrative": true
+    },
+    "04_fertilizer_management/nutrient_management_illustrative.txt": {
+      "title": "Illustrative Guide: Balanced Nutrient Principles & Soil-Test Alignment",
+      "category": "Fertilizer Management",
+      "source": "AgriGen AI Illustrative Sample Collection (Non-Authoritative)",
+      "publication": "Stage 3 Academic Pipeline Sample (Illustrative Only)",
+      "year": 2026,
+      "is_illustrative": true
+    },
+    "05_irrigation_management/irrigation_practices_illustrative.txt": {
+      "title": "Illustrative Guide: Drip, Sprinkler & Moisture-Based Irrigation",
+      "category": "Irrigation Management",
+      "source": "AgriGen AI Illustrative Sample Collection (Non-Authoritative)",
+      "publication": "Stage 3 Academic Pipeline Sample (Illustrative Only)",
+      "year": 2026,
+      "is_illustrative": true
+    },
+    "06_crop_diseases/disease_prevention_illustrative.txt": {
+      "title": "Illustrative Guide: Leaf Disease Prevention & Cultural Sanitation",
+      "category": "Crop Diseases",
+      "source": "AgriGen AI Illustrative Sample Collection (Non-Authoritative)",
+      "publication": "Stage 3 Academic Pipeline Sample (Illustrative Only)",
+      "year": 2026,
+      "is_illustrative": true
+    },
+    "07_pest_management/ipm_principles_illustrative.txt": {
+      "title": "Illustrative Guide: Integrated Pest Management (IPM) Fundamentals",
+      "category": "Pest Management",
+      "source": "AgriGen AI Illustrative Sample Collection (Non-Authoritative)",
+      "publication": "Stage 3 Academic Pipeline Sample (Illustrative Only)",
+      "year": 2026,
+      "is_illustrative": true
+    },
+    "08_farming_practices/sustainable_practices_illustrative.txt": {
+      "title": "Illustrative Guide: Crop Rotation, Mulching & Conservation Tillage",
+      "category": "Farming Practices",
+      "source": "AgriGen AI Illustrative Sample Collection (Non-Authoritative)",
+      "publication": "Stage 3 Academic Pipeline Sample (Illustrative Only)",
+      "year": 2026,
+      "is_illustrative": true
+    },
+    "09_seasonal_recommendations/seasonal_calendar_illustrative.txt": {
+      "title": "Illustrative Guide: Kharif, Rabi & Zaid Seasonal Planning Concepts",
+      "category": "Seasonal Recommendations",
+      "source": "AgriGen AI Illustrative Sample Collection (Non-Authoritative)",
+      "publication": "Stage 3 Academic Pipeline Sample (Illustrative Only)",
+      "year": 2026,
+      "is_illustrative": true
+    },
+    "10_harvesting_information/harvest_postharvest_illustrative.txt": {
+      "title": "Illustrative Guide: Maturity Indicators & Post-Harvest Storage",
+      "category": "Harvesting Information",
+      "source": "AgriGen AI Illustrative Sample Collection (Non-Authoritative)",
+      "publication": "Stage 3 Academic Pipeline Sample (Illustrative Only)",
+      "year": 2026,
+      "is_illustrative": true
+    }
+  }
+}
