@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import gc
 import json
+import os
 import threading
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import numpy as np
-import tensorflow as tf
+if TYPE_CHECKING:
+    import tensorflow as tf
 
 from ml.dataset import (
     InvalidImageError,
@@ -21,6 +23,46 @@ from services.gemini_service import (
     generate_content_with_fallback,
     is_api_key_configured,
 )
+
+_PREDICT_SEMAPHORE = threading.BoundedSemaphore(1)
+_TF_CONFIG_LOCK = threading.Lock()
+_TF_CONFIGURED = False
+
+
+def _configure_tf_runtime(tf_module: Any) -> None:
+    """Apply conservative CPU threading limits before loading Keras weights."""
+    global _TF_CONFIGURED
+    if _TF_CONFIGURED:
+        return
+    with _TF_CONFIG_LOCK:
+        if _TF_CONFIGURED:
+            return
+        try:
+            intra_threads = max(1, int(os.getenv("TF_NUM_INTRAOP_THREADS", "1")))
+            inter_threads = max(1, int(os.getenv("TF_NUM_INTEROP_THREADS", "1")))
+            tf_module.config.threading.set_intra_op_parallelism_threads(intra_threads)
+            tf_module.config.threading.set_inter_op_parallelism_threads(inter_threads)
+        except (RuntimeError, ValueError):
+            # TensorFlow runtime may already be initialized (e.g. during unit tests).
+            pass
+        _TF_CONFIGURED = True
+
+
+def _load_class_map(class_indices_path: Path) -> dict[str, dict[str, Any]]:
+    """Load and normalize PlantVillage class index metadata from JSON."""
+    raw_classes = json.loads(class_indices_path.read_text(encoding="utf-8"))
+    if not isinstance(raw_classes, dict) or not raw_classes:
+        raise ValueError("class_indices.json is empty or invalid.")
+
+    class_map: dict[str, dict[str, Any]] = {}
+    for idx_key, value in raw_classes.items():
+        if isinstance(value, dict) and "crop" in value and "disease" in value:
+            class_map[str(idx_key)] = value
+        elif isinstance(value, str):
+            class_map[str(idx_key)] = parse_plantvillage_label(value)
+        else:
+            raise ValueError(f"Invalid class entry for index {idx_key}.")
+    return class_map
 
 
 class ModelNotAvailableError(AdvisoryServiceError):
@@ -70,20 +112,10 @@ class _ModelCache:
                 return self._model, self._class_map
 
             try:
-                raw_classes = json.loads(
-                    class_indices_path.read_text(encoding="utf-8")
-                )
-                if not isinstance(raw_classes, dict) or not raw_classes:
-                    raise ValueError("class_indices.json is empty or invalid.")
-                class_map: dict[str, dict[str, Any]] = {}
-                for idx_key, value in raw_classes.items():
-                    if isinstance(value, dict) and "crop" in value and "disease" in value:
-                        class_map[str(idx_key)] = value
-                    elif isinstance(value, str):
-                        class_map[str(idx_key)] = parse_plantvillage_label(value)
-                    else:
-                        raise ValueError(f"Invalid class entry for index {idx_key}.")
+                import tensorflow as tf
 
+                _configure_tf_runtime(tf)
+                class_map = _load_class_map(class_indices_path)
                 loaded_model = tf.keras.models.load_model(str(model_path), compile=False)
             except Exception as exc:
                 raise ModelNotAvailableError(
@@ -141,12 +173,12 @@ def get_model_status(
     evaluation_report_path: str | Path,
     image_size: int = 224,
 ) -> dict[str, Any]:
-    """Return honest availability and metadata for the PlantVillage CNN model."""
+    """Return honest availability and metadata without loading TensorFlow weights."""
     m_path = Path(model_path).resolve()
     c_path = Path(class_indices_path).resolve()
     e_path = Path(evaluation_report_path).resolve()
 
-    if not m_path.is_file() or not c_path.is_file():
+    if not m_path.is_file() or not c_path.is_file() or m_path.stat().st_size <= 0:
         return {
             "model_ready": False,
             "model_architecture": "MobileNetV2 (ImageNet Transfer Learning)",
@@ -162,8 +194,8 @@ def get_model_status(
         }
 
     try:
-        _, class_map = _MODEL_CACHE.get_or_load(m_path, c_path)
-    except ModelNotAvailableError as exc:
+        class_map = _load_class_map(c_path)
+    except (OSError, ValueError, json.JSONDecodeError):
         return {
             "model_ready": False,
             "model_architecture": "MobileNetV2 (ImageNet Transfer Learning)",
@@ -172,7 +204,7 @@ def get_model_status(
             "class_count": 0,
             "classes": [],
             "evaluation": None,
-            "message": exc.message,
+            "message": "Trained disease model artifacts exist but could not be loaded cleanly.",
         }
 
     ordered_classes = [
@@ -199,16 +231,23 @@ def predict_plant_disease(
     top_k: int = 3,
 ) -> dict[str, Any]:
     """Validate/preprocess leaf image bytes and run real MobileNetV2 inference."""
-    tensor, image_meta = preprocess_image_bytes(
-        image_bytes, target_size=(image_size, image_size)
-    )
+    import numpy as np
 
     m_path = Path(model_path).resolve()
     c_path = Path(class_indices_path).resolve()
-    model, class_map = _MODEL_CACHE.get_or_load(m_path, c_path)
+    tensor = None
+    raw_probs = None
+    try:
+        with _PREDICT_SEMAPHORE:
+            tensor, image_meta = preprocess_image_bytes(
+                image_bytes, target_size=(image_size, image_size)
+            )
+            model, class_map = _MODEL_CACHE.get_or_load(m_path, c_path)
+            raw_probs = model.predict(tensor, verbose=0)
+            probs = np.asarray(raw_probs[0], dtype=np.float64)
+    finally:
+        del tensor, raw_probs
 
-    raw_probs = model.predict(tensor, verbose=0)
-    probs = np.asarray(raw_probs[0], dtype=np.float64)
     if probs.ndim != 1 or probs.size == 0:
         raise ModelNotAvailableError("Model produced an invalid prediction vector.")
 
@@ -228,6 +267,9 @@ def predict_plant_disease(
                 "confidence": round(float(probs[int(idx)]), 6),
             }
         )
+
+    del probs
+    gc.collect()
 
     return {
         "prediction": top_predictions[0],

@@ -5,11 +5,6 @@ from __future__ import annotations
 from flask import Blueprint, current_app, jsonify, request
 
 from services.gemini_service import AdvisoryServiceError
-from services.rag_service import (
-    get_knowledge_base_status,
-    ingest_knowledge_base,
-    search_knowledge_base,
-)
 
 knowledge_bp = Blueprint("knowledge", __name__, url_prefix="/api/knowledge")
 
@@ -17,6 +12,8 @@ knowledge_bp = Blueprint("knowledge", __name__, url_prefix="/api/knowledge")
 @knowledge_bp.get("/status")
 def knowledge_status():
     """Return knowledge base document count and FAISS index status."""
+    from services.rag_service import get_knowledge_base_status
+
     docs_dir = current_app.config["KNOWLEDGE_BASE_DIR"]
     index_dir = current_app.config["FAISS_INDEX_PATH"]
     embedding_model = current_app.config.get(
@@ -76,6 +73,8 @@ def knowledge_ingest():
     force_reindex = bool(payload.get("force_reindex", False))
 
     try:
+        from services.rag_service import ingest_knowledge_base
+
         summary = ingest_knowledge_base(
             docs_dir=current_app.config["KNOWLEDGE_BASE_DIR"],
             index_dir=current_app.config["FAISS_INDEX_PATH"],
@@ -180,6 +179,8 @@ def knowledge_search():
         )
 
     try:
+        from services.rag_service import search_knowledge_base
+
         result = search_knowledge_base(
             query=query.strip(),
             index_dir=current_app.config["FAISS_INDEX_PATH"],

@@ -531,6 +531,70 @@ class Stage4DiseaseDetectionTests(unittest.TestCase):
             mock_client_cls.return_value.models.generate_content.call_count, 2
         )
 
+    def test_model_status_does_not_load_keras_and_predict_loads_once(self) -> None:
+        import tensorflow as tf
+        import services.disease_service as ds
+
+        self._create_saved_test_model()
+        clear_model_cache()
+
+        with patch.object(
+            ds._MODEL_CACHE,
+            "get_or_load",
+            wraps=ds._MODEL_CACHE.get_or_load,
+        ) as wrapped_cache_get:
+            status_resp = self.client.get("/api/model/status")
+            self.assertEqual(status_resp.status_code, 200)
+            self.assertTrue(status_resp.get_json()["model_ready"])
+            self.assertEqual(wrapped_cache_get.call_count, 0)
+
+        with patch.object(
+            tf.keras.models,
+            "load_model",
+            wraps=tf.keras.models.load_model,
+        ) as wrapped_load_model:
+            for _ in range(2):
+                resp = self.client.post(
+                    "/api/disease/predict",
+                    data={
+                        "image": (BytesIO(_make_image_bytes("JPEG")), "leaf.jpg"),
+                        "include_guidance": "false",
+                    },
+                    content_type="multipart/form-data",
+                )
+                self.assertEqual(resp.status_code, 200)
+            self.assertEqual(wrapped_load_model.call_count, 1)
+
+    def test_startup_health_and_model_status_defer_heavy_imports(self) -> None:
+        import subprocess
+
+        probe_script = (
+            "import json, sys; "
+            f"sys.path.insert(0, {str(BACKEND_DIR)!r}); "
+            "import app as entry; "
+            "c = entry.app.test_client(); "
+            "h = c.get('/api/health'); "
+            "m = c.get('/api/model/status'); "
+            "k = c.get('/api/knowledge/status'); "
+            "loaded = {name: (name in sys.modules) for name in ('tensorflow', 'sklearn', 'faiss', 'pypdf')}; "
+            "print(json.dumps({'health': h.status_code, 'model_ready': m.get_json()['model_ready'], 'class_count': m.get_json()['class_count'], 'kb_status': k.status_code, 'loaded': loaded}))"
+        )
+        proc = subprocess.run(
+            [sys.executable, "-c", probe_script],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        payload = json.loads(proc.stdout.strip().splitlines()[-1])
+        self.assertEqual(payload["health"], 200)
+        self.assertEqual(payload["kb_status"], 200)
+        self.assertTrue(payload["model_ready"])
+        self.assertEqual(payload["class_count"], 38)
+        self.assertFalse(payload["loaded"]["tensorflow"])
+        self.assertFalse(payload["loaded"]["sklearn"])
+        self.assertFalse(payload["loaded"]["faiss"])
+        self.assertFalse(payload["loaded"]["pypdf"])
+
 
 if __name__ == "__main__":
     unittest.main()

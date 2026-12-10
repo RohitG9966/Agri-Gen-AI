@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from io import BytesIO
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import numpy as np
-import tensorflow as tf
 from PIL import Image, ImageOps, UnidentifiedImageError
-from sklearn.model_selection import train_test_split
+
+if TYPE_CHECKING:
+    import numpy as np
+    import tensorflow as tf
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 DEFAULT_IMAGE_SIZE = (224, 224)
@@ -113,6 +114,9 @@ def split_dataset(
         y_items: list[int],
         test_size: float,
     ) -> tuple[list[str], list[str], list[int], list[int]]:
+        import numpy as np
+        from sklearn.model_selection import train_test_split
+
         unique_classes, counts = np.unique(y_items, return_counts=True)
         n_test = int(round(len(x_items) * test_size))
         can_stratify = (
@@ -146,6 +150,8 @@ def split_dataset(
 
 def build_data_augmentation() -> tf.keras.Sequential:
     """Create training-only image augmentation layers operating on [0, 255] RGB images."""
+    import tensorflow as tf
+
     return tf.keras.Sequential(
         [
             tf.keras.layers.RandomFlip("horizontal_and_vertical"),
@@ -167,6 +173,8 @@ def create_tf_dataset(
     augment: bool = False,
 ) -> tf.data.Dataset:
     """Build a preprocessed tf.data.Dataset pipeline for MobileNetV2."""
+    import tensorflow as tf
+
     ds = tf.data.Dataset.from_tensor_slices((file_paths, labels))
     if shuffle:
         ds = ds.shuffle(buffer_size=max(len(file_paths), 1), seed=42)
@@ -280,38 +288,48 @@ def preprocess_image_bytes(
             "Supported formats: JPEG, PNG, BMP, WEBP."
         )
 
+    import numpy as np
+    import tensorflow as tf
+
+    decoded = None
+    resized = None
+    float_img = None
+    batched = None
     try:
-        with Image.open(BytesIO(image_bytes)) as img:
-            exif = img.getexif()
-            orientation = exif.get(274, 1) if exif else 1
-            oriented = ImageOps.exif_transpose(img)
-            orig_width, orig_height = oriented.size
-            if orig_width <= 0 or orig_height <= 0:
-                raise InvalidImageError("Image has invalid dimensions.")
+        try:
+            with Image.open(BytesIO(image_bytes)) as img:
+                exif = img.getexif()
+                orientation = exif.get(274, 1) if exif else 1
+                oriented = ImageOps.exif_transpose(img)
+                orig_width, orig_height = oriented.size
+                if orig_width <= 0 or orig_height <= 0:
+                    raise InvalidImageError("Image has invalid dimensions.")
 
-            if image_format in {"JPEG", "PNG", "BMP"} and orientation == 1:
-                decoded = tf.io.decode_image(
-                    image_bytes, channels=3, expand_animations=False
-                )
-            else:
-                rgb_img = oriented.convert("RGB")
-                decoded = tf.convert_to_tensor(
-                    np.asarray(rgb_img, dtype=np.uint8), dtype=tf.uint8
-                )
-    except InvalidImageError:
-        raise
-    except (OSError, ValueError, tf.errors.InvalidArgumentError) as exc:
-        raise InvalidImageError("Failed to decode image pixels safely.") from exc
+                if image_format in {"JPEG", "PNG", "BMP"} and orientation == 1:
+                    decoded = tf.io.decode_image(
+                        image_bytes, channels=3, expand_animations=False
+                    )
+                else:
+                    rgb_img = oriented.convert("RGB")
+                    decoded = tf.convert_to_tensor(
+                        np.asarray(rgb_img, dtype=np.uint8), dtype=tf.uint8
+                    )
+        except InvalidImageError:
+            raise
+        except (OSError, ValueError, tf.errors.InvalidArgumentError) as exc:
+            raise InvalidImageError("Failed to decode image pixels safely.") from exc
 
-    resized = tf.image.resize(
-        decoded, target_size, method=tf.image.ResizeMethod.BILINEAR
-    )
-    float_img = tf.cast(resized, tf.float32)
-    batched = tf.expand_dims(float_img, axis=0)
-    preprocessed = tf.keras.applications.mobilenet_v2.preprocess_input(batched).numpy()
-    return preprocessed, {
-        "format": image_format,
-        "original_width": orig_width,
-        "original_height": orig_height,
-        "processed_shape": list(preprocessed.shape),
-    }
+        resized = tf.image.resize(
+            decoded, target_size, method=tf.image.ResizeMethod.BILINEAR
+        )
+        float_img = tf.cast(resized, tf.float32)
+        batched = tf.expand_dims(float_img, axis=0)
+        preprocessed = tf.keras.applications.mobilenet_v2.preprocess_input(batched).numpy()
+        return preprocessed, {
+            "format": image_format,
+            "original_width": orig_width,
+            "original_height": orig_height,
+            "processed_shape": list(preprocessed.shape),
+        }
+    finally:
+        del decoded, resized, float_img, batched

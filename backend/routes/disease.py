@@ -97,6 +97,9 @@ def predict_disease():
             ),
             500,
         )
+    finally:
+        # Release uploaded image buffer before Gemini guidance HTTP calls.
+        del image_bytes
 
     guidance_text = None
     guidance_status = "skipped"

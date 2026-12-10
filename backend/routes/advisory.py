@@ -9,7 +9,6 @@ from flask import Blueprint, current_app, jsonify, request
 
 from services.gemini_service import AdvisoryServiceError
 from services.history_service import persist_advisory_interaction
-from services.rag_service import generate_rag_advisory
 
 advisory_bp = Blueprint("advisory", __name__, url_prefix="/api/advisory")
 
@@ -133,6 +132,8 @@ def advisory_chat():
     )
 
     try:
+        from services.rag_service import generate_rag_advisory
+
         rag_result = generate_rag_advisory(
             cleaned_payload,
             api_key=api_key,

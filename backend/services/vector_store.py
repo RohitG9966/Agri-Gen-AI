@@ -5,13 +5,14 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
-from langchain_community.vectorstores import FAISS
-from langchain_community.vectorstores.utils import DistanceStrategy
-from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
+
+if TYPE_CHECKING:
+    from langchain_community.vectorstores import FAISS
+    from langchain_core.documents import Document
 
 from services.embedding_service import normalize_vector
 
@@ -72,6 +73,8 @@ class AgrigenVectorStore:
             self._store = None
             self._manifest = self._empty_manifest()
             return False
+
+        from langchain_community.vectorstores import FAISS
 
         self._store = FAISS.load_local(
             str(self.index_dir),
@@ -165,6 +168,9 @@ class AgrigenVectorStore:
 
         text_embeddings = list(zip(texts, vectors))
         if self._store is None:
+            from langchain_community.vectorstores import FAISS
+            from langchain_community.vectorstores.utils import DistanceStrategy
+
             self._store = FAISS.from_embeddings(
                 text_embeddings=text_embeddings,
                 embedding=self._embeddings,

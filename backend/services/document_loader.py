@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import Any
 
 from langchain_core.documents import Document
-from pypdf import PdfReader
 
 SUPPORTED_EXTENSIONS = {".pdf", ".txt", ".md"}
 
@@ -151,6 +150,8 @@ def _load_text_file(file_path: Path, base_meta: dict[str, Any]) -> list[Document
 
 def _load_pdf_file(file_path: Path, base_meta: dict[str, Any]) -> list[Document]:
     """Extract and clean text page-by-page from a PDF file."""
+    from pypdf import PdfReader
+
     reader = PdfReader(str(file_path))
     total_pages = len(reader.pages)
     docs: list[Document] = []
